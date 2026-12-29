@@ -92,11 +92,13 @@ header button { padding: 0 6px; font-size: 0.9375rem; white-space: nowrap; borde
 .attempt-number { width: 1.25rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .attempt-code { display: flex; flex: 1; gap: 6px; }
 .attempt-code .peg { width: 28px; height: 28px; }
-.clue { display: grid; justify-items: center; font-size: 0.75rem; line-height: 1.2; }
-.clue-exact { width: 34px; }
-.clue-elsewhere { width: 56px; }
-.clue b { display: flex; align-items: center; gap: 3px; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-.clue svg { width: 13px; height: 13px; }
+/* A mid-tone tray, so solid black and solid white both stand out in either theme. */
+.clue { display: grid; flex: none; grid-template-columns: repeat(2, 14px); gap: 4px; padding: 5px; border-radius: 12px; background: #6f8a93; forced-color-adjust: none; }
+.clue.single { grid-template-columns: 14px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; }
+.dot.black { background: #000000; }
+.dot.white { background: #ffffff; }
+.dot.none { background: radial-gradient(circle, #4b646d 2px, transparent 2.5px); }
 
 /* Guess */
 .composer, .result { display: grid; gap: 12px; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); }
@@ -127,7 +129,8 @@ dialog {
 dialog::backdrop { background: rgb(10 26 33 / 0.6); }
 dialog form { display: grid; gap: 12px; }
 dialog h2 { font-size: 1.375rem; line-height: 1.2; }
-dialog ul { display: grid; gap: 6px; padding-left: 1.25rem; }
+dialog ul { display: grid; gap: 6px; list-style: none; }
+dialog li { display: flex; align-items: center; gap: 10px; }
 .option { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; }
 .option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
 .option b { display: block; }
@@ -142,10 +145,6 @@ dialog ul { display: grid; gap: 6px; padding-left: 1.25rem; }
   .attempt { gap: 12px; }
   .attempt-code { gap: 8px; }
   .attempt-code .peg { width: 34px; height: 34px; }
-  .clue { font-size: 0.875rem; }
-  .clue-exact { width: 48px; }
-  .clue-elsewhere { width: 68px; }
-  .clue b { font-size: 1.375rem; }
 }
 
 /* Too short for a fixed composer: let the page scroll instead. */

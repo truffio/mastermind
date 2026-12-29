@@ -6,6 +6,7 @@
 - The code is always 4 colors, chosen from 8. There are no difficulty levels or presets.
 - The only new-game option is whether repeats are allowed.
 - Pieces are plain round colors: no letters, symbols or other shapes. Color names are still given to screen readers.
+- Feedback is dots only, with no numbers or words: one black dot per right color in the right place, one white dot per right color in the wrong place. Black dots come first, so order never hints at position.
 - 10 attempts per game (proposed, not yet confirmed).
 - This replaces the presets, symbol shapes, A-H keys and monochrome requirement (UI-02) described below.
 

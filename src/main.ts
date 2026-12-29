@@ -67,7 +67,7 @@ function submit(): void {
   const { exact, elsewhere } = game.attempts.at(-1)!.feedback;
   board.showNewest();
   if (game.status === 'playing') {
-    live.textContent = `Guess ${game.attempts.length}: ${exact} exact, ${elsewhere} elsewhere. ${plural(remainingAttempts(game), 'attempt')} left.`;
+    live.textContent = `Guess ${game.attempts.length}: ${exact} black, ${elsewhere} white. ${plural(remainingAttempts(game), 'attempt')} left.`;
     composer.focusSlot(0);
   } else {
     live.textContent = `${describeResult(game)}. The code was ${game.secret.join(', ')}.`;

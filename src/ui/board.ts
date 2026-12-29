@@ -1,26 +1,30 @@
 import { remainingAttempts } from '../engine/reducer';
-import type { Attempt, GameState, ColorId } from '../engine/types';
+import type { Attempt, Feedback, GameState, ColorId } from '../engine/types';
 import { find, plural } from './dom';
 import { capitalize, pegHtml } from './pegs';
-
-const EXACT_ICON =
-  '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="2.500" fill="currentColor"/></svg>';
-const ELSEWHERE_ICON =
-  '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5H13M10 2 13 5 10 8M14 11H3M6 8 3 11 6 14" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
 function namesOf(colors: readonly ColorId[]): string {
   return capitalize(colors.join(', '));
 }
 
+/** Black dots first, then white, so the order never hints at positions. */
+function clueHtml(feedback: Feedback, length: number): string {
+  const { exact, elsewhere } = feedback;
+  const dots = Array.from({ length }, (_, i) =>
+    i < exact ? 'dot black' : i < exact + elsewhere ? 'dot white' : 'dot none',
+  );
+  return `<span class="clue" role="img" aria-label="${exact} black, ${elsewhere} white">${dots
+    .map((name) => `<span class="${name}"></span>`)
+    .join('')}</span>`;
+}
+
 function attemptRow(attempt: Attempt, index: number): HTMLLIElement {
-  const { exact, elsewhere } = attempt.feedback;
   const row = document.createElement('li');
   row.className = 'attempt';
   row.innerHTML = `
     <span class="attempt-number"><span class="sr-only">Guess </span>${index + 1}</span>
     <span class="attempt-code" role="img" aria-label="${namesOf(attempt.guess)}">${attempt.guess.map((color) => pegHtml(color)).join('')}</span>
-    <span class="clue clue-exact"><b>${EXACT_ICON}${exact}</b> Exact</span>
-    <span class="clue clue-elsewhere"><b>${ELSEWHERE_ICON}${elsewhere}</b> Elsewhere</span>`;
+    ${clueHtml(attempt.feedback, attempt.guess.length)}`;
   return row;
 }
 
@@ -55,7 +59,7 @@ export function createBoard(root: HTMLElement) {
         secret.setAttribute('aria-label', `Hidden code, ${plural(config.length, 'color')}`);
         secret.innerHTML = '<span class="cover"></span>'.repeat(config.length);
         rules.textContent = config.allowRepeats ? 'Repeats allowed' : 'No repeats';
-        empty.textContent = `Choose ${config.length} colors and check your guess. Each guess tells you how many are in the right place.`;
+        empty.textContent = `Choose ${config.length} colors, then check your guess.`;
       }
       remaining.textContent = `${plural(remainingAttempts(game), 'attempt')} left`;
 

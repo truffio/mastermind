@@ -45,12 +45,12 @@ export function createHelpDialog(root: HTMLElement) {
     <form method="dialog">
       <h2 id="help-title">How to play</h2>
       <p>Work out the hidden code: ${CODE_LENGTH} colors, in order, from a choice of ${COLORS.length}. You have ${MAX_ATTEMPTS} attempts.</p>
-      <p>After each guess you get two counts:</p>
+      <p>After each guess you get up to four dots:</p>
       <ul>
-        <li><b>Exact</b> is how many colors are in the right place.</li>
-        <li><b>Elsewhere</b> is how many more are in the code, but in a different place.</li>
+        <li><span class="clue single"><span class="dot black"></span></span><span>Black: a right color in the right place.</span></li>
+        <li><span class="clue single"><span class="dot white"></span></span><span>White: a right color in the wrong place.</span></li>
       </ul>
-      <p>The counts never say which colors they mean. For example, if the code is red, blue, green, white and you guess red, green, black, black, you get 1 exact (red) and 1 elsewhere (green).</p>
+      <p>The dots never say which colors they mean. For example, if the code is red, blue, green, white and you guess red, green, black, black, you get one black dot (red) and one white dot (green).</p>
       <p>On a keyboard, press 1 to ${COLORS.length} to place a color, the arrow keys to move, Backspace to clear and Enter to check.</p>
       <div class="actions"><button class="primary" autofocus>Close</button></div>
     </form>`;

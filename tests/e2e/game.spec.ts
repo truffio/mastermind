@@ -19,10 +19,12 @@ test.beforeEach(async ({ page }) => {
 test('solves a puzzle and plays again', async ({ page }) => {
   await guess(page, '1214');
   const row = page.getByRole('listitem').first();
-  await expect(row).toContainText('1 Exact');
-  await expect(row).toContainText('2 Elsewhere');
+  await expect(row.getByRole('img', { name: '1 black, 2 white' })).toBeVisible();
+  await expect(row.locator('.dot.black')).toHaveCount(1);
+  await expect(row.locator('.dot.white')).toHaveCount(2);
+  await expect(page.getByText(/exact|elsewhere/i)).toHaveCount(0);
   await expect(page.locator('[data-live]')).toHaveText(
-    'Guess 1: 1 exact, 2 elsewhere. 9 attempts left.',
+    'Guess 1: 1 black, 2 white. 9 attempts left.',
   );
   await expect(page.getByRole('button', { name: 'Slot 1, empty' })).toBeFocused();
 
@@ -96,7 +98,7 @@ test('fits the screen with round pegs and no letters', async ({ page }) => {
   await guess(page, '5678');
   const layout = await page.evaluate(() => {
     const row = document.querySelector('.attempt')!;
-    const pegs = [...document.querySelectorAll<HTMLElement>('.peg, .cover, .slot')];
+    const pegs = [...document.querySelectorAll<HTMLElement>('.peg, .cover, .slot, .clue .dot')];
     return {
       fits:
         document.documentElement.scrollWidth <= innerWidth &&
