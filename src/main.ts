@@ -112,11 +112,10 @@ function render(): void {
   }
 }
 
-/** Runs a keyboard edit; if focus is on a slot, it follows the active one. */
+/** Runs a keyboard edit and focuses the active slot, so Enter never repeats Clear or Undo. */
 function editByKey(edit: () => void): void {
-  const moveFocus = composer.slotHasFocus();
   edit();
-  if (moveFocus) composer.focusSlot(store.view.activeSlot);
+  composer.focusSlot(store.view.activeSlot);
 }
 
 document.addEventListener('keydown', (event) => {

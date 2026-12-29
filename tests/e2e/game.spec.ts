@@ -69,6 +69,16 @@ test('plays by keyboard alone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /cracked it in 2/ })).toBeVisible();
 });
 
+test('Enter checks the guess after using Clear or Undo', async ({ page }) => {
+  for (const [i, name] of ['Clear', 'Undo'].entries()) {
+    await page.keyboard.type('5');
+    await page.getByRole('button', { name }).click();
+    await page.keyboard.type('5678');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('listitem')).toHaveCount(i + 1);
+  }
+});
+
 test('repeats are the only option, and cancelling changes nothing', async ({ page }) => {
   await expect(page.getByText('Repeats allowed')).toBeVisible();
   await guess(page, '8888');

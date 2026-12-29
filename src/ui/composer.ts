@@ -93,8 +93,5 @@ export function createComposer(
     contains(target: EventTarget | null): boolean {
       return target instanceof Node && (slots.contains(target) || palette.contains(target));
     },
-    slotHasFocus(): boolean {
-      return slots.contains(document.activeElement);
-    },
   };
 }
