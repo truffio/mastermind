@@ -94,6 +94,46 @@ test('repeats are the only option, and cancelling changes nothing', async ({ pag
   await expect(page.getByText('Red is already in your guess.')).toBeVisible();
 });
 
+test('a refresh keeps the game, and later the result', async ({ page }) => {
+  await guess(page, '1214');
+  await page.keyboard.type('56');
+  await page.reload();
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('img', { name: '1 black, 2 white' })).toBeVisible();
+  await expect(page.getByText('9 attempts left', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Slot 2, purple' })).toBeVisible();
+  await expect(page.locator('.secret .peg')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await guess(page, SECRET);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'You cracked it in 2 attempts' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await page.reload();
+  await expect(page.getByText('10 attempts left')).toBeVisible();
+});
+
+test('damaged or blocked storage still gives a playable game', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mastermind:game', '{"version":1,"secret":');
+  });
+  await page.reload();
+  await expect(page.getByText('10 attempts left')).toBeVisible();
+  await guess(page, '8888');
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.reload();
+  await guess(page, '8888');
+  await expect(page.getByText('9 attempts left', { exact: true })).toBeVisible();
+});
+
 test('fits the screen with round pegs and no letters', async ({ page }) => {
   await guess(page, '5678');
   const layout = await page.evaluate(() => {

@@ -4,6 +4,7 @@ import type { Rng } from './engine/generator';
 import { remainingAttempts } from './engine/reducer';
 import { createConfig } from './engine/rules';
 import type { GameState, ColorId } from './engine/types';
+import { loadGame, saveGame } from './storage/persistence';
 import { createBoard } from './ui/board';
 import { createComposer } from './ui/composer';
 import { createHelpDialog, createNewGameDialog } from './ui/dialogs';
@@ -40,7 +41,7 @@ app.innerHTML = `
   </main>
   <p class="sr-only" aria-live="polite" data-live></p>`;
 
-const store = createStore(createConfig(true), { rng: testRng() });
+const store = createStore(createConfig(true), { rng: testRng(), resume: loadGame() });
 const board = createBoard(find(app, '.board'));
 const composerRoot = find<HTMLElement>(app, '.composer');
 const resultRoot = find<HTMLElement>(app, '.result');
@@ -151,4 +152,8 @@ document.addEventListener('keydown', (event) => {
 });
 
 store.subscribe(render);
+store.subscribe(({ game }) => saveGame(game));
+// Records play time up to the moment the page is left.
+window.addEventListener('pagehide', () => saveGame(store.view.game));
 render();
+board.showNewest();

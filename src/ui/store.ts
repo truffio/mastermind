@@ -16,6 +16,8 @@ export interface StoreOptions {
   readonly now?: () => number;
   readonly createId?: () => string;
   readonly rng?: Rng;
+  /** A saved game to continue instead of starting a new one. */
+  readonly resume?: GameState | null;
 }
 
 /** Holds the current game plus editing state that the rules do not care about. */
@@ -29,7 +31,13 @@ export function createStore(config: PuzzleConfig, options: StoreOptions = {}) {
     activeSlot: 0,
     undo: [],
   });
-  let view = fresh(config);
+  let view: View = options.resume
+    ? {
+        game: options.resume,
+        activeSlot: Math.max(0, options.resume.draft.indexOf(null)),
+        undo: [],
+      }
+    : fresh(config);
 
   function update(next: View): void {
     view = next;
