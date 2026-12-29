@@ -22,10 +22,16 @@ export function scriptedRng(...values: number[]): Rng {
   };
 }
 
+/** Number of possible secrets for a configuration. */
+export function candidateCount({ colors, length, allowRepeats }: PuzzleConfig): number {
+  let total = 1;
+  for (let i = 0; i < length; i++) total *= colors.length - (allowRepeats ? 0 : i);
+  return total;
+}
+
 export function makeConfig(overrides: Partial<PuzzleConfig> = {}): PuzzleConfig {
   return {
-    presetId: 'test',
-    alphabet: ['A', 'B', 'C', 'D', 'E'],
+    colors: ['A', 'B', 'C', 'D', 'E'],
     length: 4,
     allowRepeats: true,
     maxAttempts: 3,

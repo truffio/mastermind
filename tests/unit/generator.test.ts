@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { cryptoRng, generateSecret, randomInt } from '../../src/engine/generator';
-import { candidateCount, DEFAULT_PRESET_ID, getPreset, PRESETS } from '../../src/engine/presets';
+import { createConfig } from '../../src/engine/rules';
 import { guessError } from '../../src/engine/validate';
-import { makeConfig, scriptedRng, seededRng } from './helpers';
+import { candidateCount, makeConfig, scriptedRng, seededRng } from './helpers';
 
-describe('presets', () => {
-  it('match the candidate-space sizes in the spec', () => {
-    expect(PRESETS.map((p) => candidateCount(p.config))).toEqual([60, 840, 16807, 262144]);
-  });
-
-  it('match the attempt budgets in the spec', () => {
-    expect(PRESETS.map((p) => p.config.maxAttempts)).toEqual([7, 9, 11, 13]);
-  });
-
-  it('default to College', () => {
-    expect(getPreset(DEFAULT_PRESET_ID)?.name).toBe('College');
-    expect(getPreset('nope')).toBeUndefined();
+describe('game rules', () => {
+  it.each([[true, 4096], [false, 1680]])('uses 4 of 8 colors (repeats: %s)', (repeats, codes) => {
+    const config = createConfig(repeats);
+    expect(config).toMatchObject({ length: 4, allowRepeats: repeats, maxAttempts: 10 });
+    expect(new Set(config.colors).size).toBe(8);
+    expect(candidateCount(config)).toBe(codes);
   });
 });
 
@@ -32,7 +26,8 @@ describe('randomInt', () => {
 });
 
 describe('generateSecret', () => {
-  it.each(PRESETS)('makes valid $name secrets', ({ config }) => {
+  it.each([true, false])('makes valid secrets (repeats: %s)', (repeats) => {
+    const config = createConfig(repeats);
     const rng = seededRng(1);
     for (let i = 0; i < 300; i++) {
       expect(guessError(config, generateSecret(config, rng))).toBeNull();
@@ -46,7 +41,7 @@ describe('generateSecret', () => {
   });
 
   it.each([true, false])('is close to uniform (repeats: %s)', (allowRepeats) => {
-    const config = makeConfig({ alphabet: ['A', 'B', 'C'], length: 2, allowRepeats });
+    const config = makeConfig({ colors: ['A', 'B', 'C'], length: 2, allowRepeats });
     const rng = seededRng(99);
     const counts = new Map<string, number>();
     const draws = 18000;
@@ -63,9 +58,9 @@ describe('generateSecret', () => {
     ['zero length', { length: 0 }],
     ['fractional length', { length: 2.5 }],
     ['no attempts', { maxAttempts: 0 }],
-    ['empty alphabet', { alphabet: [] }],
-    ['duplicate alphabet symbols', { alphabet: ['A', 'A'] }],
-    ['too few symbols without repeats', { length: 6, allowRepeats: false }],
+    ['empty colors', { colors: [] }],
+    ['duplicate colors colors', { colors: ['A', 'A'] }],
+    ['too few colors without repeats', { length: 6, allowRepeats: false }],
   ])('rejects a config with %s', (_name, overrides) => {
     expect(() => generateSecret(makeConfig(overrides), seededRng(1))).toThrow(RangeError);
   });

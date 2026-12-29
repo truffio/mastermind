@@ -1,6 +1,14 @@
 # Mastermind — Codebreaker Web App
 **Product specification v1.0** | Proposed implementation name: **Codebreaker** | 2026-12-29
 
+## Current rules (these override everything below)
+
+- The code is always 4 colors, chosen from 8. There are no difficulty levels or presets.
+- The only new-game option is whether repeats are allowed.
+- Pieces are plain round colors: no letters, symbols or other shapes. Color names are still given to screen readers.
+- 10 attempts per game (proposed, not yet confirmed).
+- This replaces the presets, symbol shapes, A-H keys and monochrome requirement (UI-02) described below.
+
 ## 1. Concept
 
 A single-player browser-based logic puzzle in the code-breaking genre. The player deduces a hidden sequence of symbols by submitting guesses and interpreting aggregate clues. The experience emphasizes reasoning rather than speed, works on phones, tablets and desktops, and has an original visual identity, configurable challenges and an optional deduction notebook. It is inspired by the general code-breaking mechanic, not a reproduction of a commercial game's board, artwork or branding.

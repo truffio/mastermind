@@ -1,11 +1,11 @@
 import { evaluate } from './evaluate';
 import { cryptoRng, generateSecret, type Rng } from './generator';
-import type { GameState, PuzzleConfig, SymbolId } from './types';
+import type { GameState, PuzzleConfig, ColorId } from './types';
 import { guessError, type GuessError } from './validate';
 
 export type Action =
-  /** Fill a slot, or clear it with a null symbol. */
-  | { readonly type: 'setSlot'; readonly slot: number; readonly symbol: SymbolId | null }
+  /** Fill a slot, or clear it with a null color. */
+  | { readonly type: 'setSlot'; readonly slot: number; readonly color: ColorId | null }
   | { readonly type: 'clearDraft' }
   | { readonly type: 'submit'; readonly at: number }
   | { readonly type: 'abandon'; readonly at: number };
@@ -55,19 +55,19 @@ export function reduce(state: GameState, action: Action): ActionResult {
 
   switch (action.type) {
     case 'setSlot': {
-      const { slot, symbol } = action;
+      const { slot, color } = action;
       if (!Number.isInteger(slot) || slot < 0 || slot >= config.length) {
         return reject('invalid-slot');
       }
-      if (symbol !== null && !config.alphabet.includes(symbol)) return reject('unknown-symbol');
-      return accept({ ...state, draft: state.draft.map((s, i) => (i === slot ? symbol : s)) });
+      if (color !== null && !config.colors.includes(color)) return reject('unknown-color');
+      return accept({ ...state, draft: state.draft.map((s, i) => (i === slot ? color : s)) });
     }
     case 'clearDraft':
       return accept({ ...state, draft: emptyDraft(config) });
     case 'submit': {
       const error = guessError(config, state.draft);
       if (error) return reject(error);
-      const guess = state.draft as readonly SymbolId[];
+      const guess = state.draft as readonly ColorId[];
       const feedback = evaluate(state.secret, guess);
       const next: GameState = {
         ...state,

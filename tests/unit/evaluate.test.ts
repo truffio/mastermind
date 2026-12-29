@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../../src/engine/evaluate';
 import { generateSecret } from '../../src/engine/generator';
-import { PRESETS } from '../../src/engine/presets';
+import { createConfig } from '../../src/engine/rules';
 import type { Feedback } from '../../src/engine/types';
 import { seededRng } from './helpers';
 
-/** Independent method: total symbol overlap, minus exact matches. */
+/** Independent method: total color overlap, minus exact matches. */
 function reference(secret: readonly string[], guess: readonly string[]): Feedback {
   const count = (code: readonly string[], s: string) => code.filter((x) => x === s).length;
   const exact = secret.filter((s, i) => s === guess[i]).length;
@@ -16,9 +16,9 @@ function reference(secret: readonly string[], guess: readonly string[]): Feedbac
   return { exact, elsewhere: overlap - exact };
 }
 
-function allCodes(alphabet: readonly string[], length: number): string[][] {
+function allCodes(colors: readonly string[], length: number): string[][] {
   if (length === 0) return [[]];
-  return allCodes(alphabet, length - 1).flatMap((code) => alphabet.map((s) => [...code, s]));
+  return allCodes(colors, length - 1).flatMap((code) => colors.map((s) => [...code, s]));
 }
 
 describe('evaluate', () => {
@@ -50,7 +50,8 @@ describe('evaluate', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it.each(PRESETS)('holds invariants on random $name codes', ({ config }) => {
+  it.each([true, false])('holds invariants on random codes (repeats: %s)', (repeats) => {
+    const config = createConfig(repeats);
     const rng = seededRng(42);
     for (let i = 0; i < 500; i++) {
       const secret = generateSecret(config, rng);

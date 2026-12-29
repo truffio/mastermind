@@ -1,51 +1,39 @@
-import { PRESETS } from '../engine/presets';
-import type { PuzzleConfig } from '../engine/types';
+import { CODE_LENGTH, COLORS, MAX_ATTEMPTS } from '../engine/rules';
 import { find } from './dom';
 
-export function createNewGameDialog(root: HTMLElement, onStart: (config: PuzzleConfig) => void) {
+export function createNewGameDialog(root: HTMLElement, onStart: (allowRepeats: boolean) => void) {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-labelledby', 'new-game-title');
   dialog.innerHTML = `
     <form method="dialog">
       <h2 id="new-game-title">New game</h2>
       <p class="warning">Your current game will end.</p>
-      <fieldset>
-        <legend>Level</legend>
-        ${PRESETS.map(
-          ({ name, config }) => `
-          <label class="level">
-            <input type="radio" name="level" value="${config.presetId}">
-            <span><b>${name}</b> ${config.length} of ${config.alphabet.length} symbols, ${
-              config.allowRepeats ? 'repeats allowed' : 'no repeats'
-            }, ${config.maxAttempts} attempts</span>
-          </label>`,
-        ).join('')}
-      </fieldset>
+      <label class="option">
+        <input type="checkbox" name="repeats">
+        <span><b>Allow repeats</b> The code can use the same color more than once.</span>
+      </label>
       <div class="actions">
-        <button value="cancel" formnovalidate data-cancel>Cancel</button>
+        <button value="cancel">Cancel</button>
         <button value="start" class="primary">Start game</button>
       </div>
     </form>`;
   root.append(dialog);
   const form = find<HTMLFormElement>(dialog, 'form');
   const warning = find<HTMLElement>(dialog, '.warning');
+  const repeats = find<HTMLInputElement>(dialog, 'input');
 
   form.addEventListener('submit', (event) => {
     if ((event.submitter as HTMLButtonElement | null)?.value !== 'start') return;
-    const id = new FormData(form).get('level');
-    const preset = PRESETS.find((p) => p.config.presetId === id);
     // Wait for the dialog to close, so it does not take focus back from the board.
-    if (preset) dialog.addEventListener('close', () => onStart(preset.config), { once: true });
+    dialog.addEventListener('close', () => onStart(repeats.checked), { once: true });
   });
 
   return {
-    open(presetId: string, inProgress: boolean): void {
+    open(allowRepeats: boolean, inProgress: boolean): void {
       warning.hidden = !inProgress;
-      for (const input of dialog.querySelectorAll<HTMLInputElement>('input')) {
-        input.checked = input.value === presetId;
-      }
+      repeats.checked = allowRepeats;
       dialog.showModal();
-      dialog.querySelector<HTMLInputElement>('input:checked')?.focus();
+      repeats.focus();
     },
   };
 }
@@ -56,14 +44,14 @@ export function createHelpDialog(root: HTMLElement) {
   dialog.innerHTML = `
     <form method="dialog">
       <h2 id="help-title">How to play</h2>
-      <p>Work out the hidden code before you run out of attempts.</p>
+      <p>Work out the hidden code: ${CODE_LENGTH} colors, in order, from a choice of ${COLORS.length}. You have ${MAX_ATTEMPTS} attempts.</p>
       <p>After each guess you get two counts:</p>
       <ul>
-        <li><b>Exact</b> is how many symbols are in the right place.</li>
+        <li><b>Exact</b> is how many colors are in the right place.</li>
         <li><b>Elsewhere</b> is how many more are in the code, but in a different place.</li>
       </ul>
-      <p>The counts never say which symbols they mean. For example, if the code is A B C D and you guess A C E E, you get 1 exact (A) and 1 elsewhere (C).</p>
-      <p>On a keyboard, press A to H or 1 to 8 to place a symbol, the arrow keys to change slot, Backspace to clear and Enter to check.</p>
+      <p>The counts never say which colors they mean. For example, if the code is red, blue, green, white and you guess red, green, black, black, you get 1 exact (red) and 1 elsewhere (green).</p>
+      <p>On a keyboard, press 1 to ${COLORS.length} to place a color, the arrow keys to move, Backspace to clear and Enter to check.</p>
       <div class="actions"><button class="primary" autofocus>Close</button></div>
     </form>`;
   root.append(dialog);

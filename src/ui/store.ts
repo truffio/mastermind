@@ -1,6 +1,6 @@
 import type { Rng } from '../engine/generator';
 import { newGame, reduce, type ActionError } from '../engine/reducer';
-import type { GameState, PuzzleConfig, SymbolId } from '../engine/types';
+import type { GameState, PuzzleConfig, ColorId } from '../engine/types';
 import { guessError } from '../engine/validate';
 
 type Draft = GameState['draft'];
@@ -37,11 +37,11 @@ export function createStore(config: PuzzleConfig, options: StoreOptions = {}) {
   }
 
   /** Applies a draft edit, recording it for undo if it changed anything. */
-  function edit(slot: number, symbol: SymbolId | null, activeSlot: number): ActionError | null {
+  function edit(slot: number, color: ColorId | null, activeSlot: number): ActionError | null {
     const before = view.game.draft;
-    const { state, error } = reduce(view.game, { type: 'setSlot', slot, symbol });
+    const { state, error } = reduce(view.game, { type: 'setSlot', slot, color });
     if (error) return error;
-    const undo = before[slot] === symbol ? view.undo : [...view.undo, before];
+    const undo = before[slot] === color ? view.undo : [...view.undo, before];
     update({ game: state, activeSlot, undo });
     return null;
   }
@@ -60,11 +60,11 @@ export function createStore(config: PuzzleConfig, options: StoreOptions = {}) {
       if (slot >= 0 && slot < view.game.config.length) update({ ...view, activeSlot: slot });
     },
     /** Fills the active slot, then moves to the next empty one. */
-    insert(symbol: SymbolId): ActionError | null {
+    insert(color: ColorId): ActionError | null {
       const { game, activeSlot } = view;
       if (!game.config.allowRepeats) {
-        const usedAt = game.draft.indexOf(symbol);
-        if (usedAt !== -1 && usedAt !== activeSlot) return 'repeated-symbol';
+        const usedAt = game.draft.indexOf(color);
+        if (usedAt !== -1 && usedAt !== activeSlot) return 'repeated-color';
       }
       const { length } = game.config;
       let next = activeSlot;
@@ -75,7 +75,7 @@ export function createStore(config: PuzzleConfig, options: StoreOptions = {}) {
           break;
         }
       }
-      return edit(activeSlot, symbol, next);
+      return edit(activeSlot, color, next);
     },
     /** Clears the active slot, or the one before it if the active slot is empty. */
     erase(): void {
@@ -94,8 +94,8 @@ export function createStore(config: PuzzleConfig, options: StoreOptions = {}) {
       if (!previous) return;
       let { game } = view;
       const changed = previous.findIndex((s, i) => s !== game.draft[i]);
-      previous.forEach((symbol, slot) => {
-        game = reduce(game, { type: 'setSlot', slot, symbol }).state;
+      previous.forEach((color, slot) => {
+        game = reduce(game, { type: 'setSlot', slot, color }).state;
       });
       update({ game, activeSlot: Math.max(0, changed), undo: view.undo.slice(0, -1) });
     },

@@ -1,15 +1,15 @@
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './ui/styles.css';
-import { DEFAULT_PRESET_ID, getPreset, PRESETS } from './engine/presets';
 import type { Rng } from './engine/generator';
 import { remainingAttempts } from './engine/reducer';
-import type { GameState, SymbolId } from './engine/types';
+import { createConfig } from './engine/rules';
+import type { GameState, ColorId } from './engine/types';
 import { createBoard } from './ui/board';
 import { createComposer } from './ui/composer';
 import { createHelpDialog, createNewGameDialog } from './ui/dialogs';
 import { find, formatDuration, plural } from './ui/dom';
 import { canSubmit, createStore } from './ui/store';
-import { symbolName } from './ui/symbols';
+import { capitalize } from './ui/pegs';
 
 /** Lets browser tests fix the secret of a repeat-enabled game. Removed from normal builds. */
 function testRng(): Rng | undefined {
@@ -17,7 +17,7 @@ function testRng(): Rng | undefined {
   const secret = new URLSearchParams(location.search).get('testSecret');
   if (!secret) return undefined;
   let i = 0;
-  return () => secret.charCodeAt(i++ % secret.length) - 65;
+  return () => secret.charCodeAt(i++ % secret.length) - 49;
 }
 
 const app = find<HTMLElement>(document, '#app');
@@ -34,24 +34,22 @@ app.innerHTML = `
       <h2 id="result-title" tabindex="-1"></h2>
       <p></p>
       <div class="actions">
-        <button type="button" data-level>Change level</button>
         <button type="button" class="primary" data-replay>Play again</button>
       </div>
     </section>
   </main>
   <p class="sr-only" aria-live="polite" data-live></p>`;
 
-const startPreset = getPreset(DEFAULT_PRESET_ID) ?? PRESETS[0]!;
-const store = createStore(startPreset.config, { rng: testRng() });
+const store = createStore(createConfig(true), { rng: testRng() });
 const board = createBoard(find(app, '.board'));
 const composerRoot = find<HTMLElement>(app, '.composer');
 const resultRoot = find<HTMLElement>(app, '.result');
 const resultTitle = find<HTMLElement>(resultRoot, 'h2');
 const live = find<HTMLElement>(app, '[data-live]');
 
-function insert(symbol: SymbolId): void {
-  if (store.insert(symbol) === 'repeated-symbol') {
-    composer.notify(`${symbolName(symbol)} is already in your guess. This level has no repeats.`);
+function insert(color: ColorId): void {
+  if (store.insert(color) === 'repeated-color') {
+    composer.notify(`${capitalize(color)} is already in your guess. This game has no repeats.`);
   }
 }
 
@@ -72,15 +70,15 @@ function submit(): void {
     live.textContent = `Guess ${game.attempts.length}: ${exact} exact, ${elsewhere} elsewhere. ${plural(remainingAttempts(game), 'attempt')} left.`;
     composer.focusSlot(0);
   } else {
-    live.textContent = `${describeResult(game)}. The code was ${game.secret.map(symbolName).join(', ')}.`;
+    live.textContent = `${describeResult(game)}. The code was ${game.secret.join(', ')}.`;
     resultTitle.focus();
   }
 }
 
 const composer = createComposer(composerRoot, store, { insert, submit });
 
-function start(config: GameState['config']): void {
-  store.start(config);
+function start(allowRepeats: boolean): void {
+  store.start(createConfig(allowRepeats));
   live.textContent = 'New game started.';
   composer.focusSlot(0);
 }
@@ -91,13 +89,12 @@ const helpDialog = createHelpDialog(app);
 function openNewGame(): void {
   const { game } = store.view;
   const touched = game.attempts.length > 0 || game.draft.some((s) => s !== null);
-  newGameDialog.open(game.config.presetId, game.status === 'playing' && touched);
+  newGameDialog.open(game.config.allowRepeats, game.status === 'playing' && touched);
 }
 
 find(app, '[data-new]').addEventListener('click', openNewGame);
-find(app, '[data-level]').addEventListener('click', openNewGame);
 find(app, '[data-help]').addEventListener('click', helpDialog.open);
-find(app, '[data-replay]').addEventListener('click', () => start(store.view.game.config));
+find(app, '[data-replay]').addEventListener('click', () => start(store.view.game.config.allowRepeats));
 
 function render(): void {
   const { view } = store;
@@ -128,7 +125,7 @@ document.addEventListener('keydown', (event) => {
   const { key } = event;
 
   if (key === 'Enter') {
-    // Enter keeps its normal meaning on other buttons, and on symbols until the guess is full.
+    // Enter keeps its normal meaning on other buttons, and on colors until the guess is full.
     const free = event.target === document.body || composer.contains(event.target);
     if (!free || !canSubmit(game)) return;
     event.preventDefault();
@@ -146,12 +143,10 @@ document.addEventListener('keydown', (event) => {
     editByKey(() => store.erase());
     return;
   }
-  const symbol = /^[1-9]$/.test(key)
-    ? game.config.alphabet[Number(key) - 1]
-    : game.config.alphabet.find((s) => s === key.toUpperCase());
-  if (symbol) {
+  const color = /^[1-9]$/.test(key) ? game.config.colors[Number(key) - 1] : undefined;
+  if (color) {
     event.preventDefault();
-    editByKey(() => insert(symbol));
+    editByKey(() => insert(color));
   }
 });
 

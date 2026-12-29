@@ -4,7 +4,7 @@ import { makeConfig, seededRng } from './helpers';
 
 let store: Store;
 const draft = () => store.view.game.draft.map((s) => s ?? '.').join('');
-const type = (symbols: string) => [...symbols].forEach((s) => store.insert(s));
+const type = (colors: string) => [...colors].forEach((s) => store.insert(s));
 
 beforeEach(() => {
   store = createStore(makeConfig(), { rng: seededRng(1), now: () => 1 });
@@ -58,10 +58,10 @@ describe('store', () => {
     expect(store.view.game.attempts).toHaveLength(1);
   });
 
-  it('refuses a symbol used in another slot when repeats are off', () => {
+  it('refuses a color used in another slot when repeats are off', () => {
     store.start(makeConfig({ allowRepeats: false }));
     type('A');
-    expect(store.insert('A')).toBe('repeated-symbol');
+    expect(store.insert('A')).toBe('repeated-color');
     expect(draft()).toBe('A...');
     store.selectSlot(0);
     expect(store.insert('A')).toBeNull();

@@ -18,7 +18,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
-h1, h2, p, ol, ul, fieldset { margin: 0; padding: 0; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
 
 .sr-only {
   position: absolute;
@@ -46,7 +46,7 @@ button {
   min-height: 44px;
   padding: 0 14px;
   border: 2px solid var(--line);
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--surface);
   color: inherit;
   font: inherit;
@@ -64,28 +64,23 @@ header { display: flex; align-items: center; gap: 4px; padding: 8px var(--gutter
 header h1 { flex: 1; font-size: 1.125rem; font-weight: 750; letter-spacing: -0.01em; }
 header button { padding: 0 6px; font-size: 0.9375rem; white-space: nowrap; border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 4px; }
 
-/* The code and the guess share one strip geometry, so they line up. */
-.strip { display: flex; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
-.strip .cell {
-  display: grid;
-  flex: 1;
-  place-items: center;
-  min-width: 0;
-  height: 52px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--surface);
+/* The hidden code and the guess share one row geometry, so they line up. */
+.row { display: flex; justify-content: center; gap: 16px; }
+.row > * { flex: none; width: 56px; height: 56px; border-radius: 50%; }
+.peg {
+  display: block;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--fill);
+  forced-color-adjust: none;
 }
-.strip .cell + .cell { border-left: 2px solid var(--ink); }
-.symbol { display: block; width: 40px; height: 40px; overflow: visible; }
-.symbol g { stroke: var(--glyph-ink); stroke-width: 2; stroke-linejoin: round; }
-.symbol text { fill: var(--glyph-ink); font-size: 20px; font-weight: 750; text-anchor: middle; }
 
 .puzzle { padding: 0 var(--gutter); }
-.secret .cell { background: repeating-linear-gradient(135deg, var(--cover) 0 6px, var(--surface) 6px 9px); }
-.secret.is-open .cell { background: var(--surface); }
-.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 6px 0; font-size: 0.9375rem; }
+.cover {
+  border: 2px solid var(--ink);
+  background: repeating-linear-gradient(135deg, var(--cover) 0 6px, var(--surface) 6px 9px);
+}
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 10px 0 6px; font-size: 0.9375rem; }
 
 /* Past guesses */
 .history { flex: 1; min-height: 0; padding: 0 var(--gutter); overflow-y: auto; }
@@ -95,8 +90,8 @@ header button { padding: 0 6px; font-size: 0.9375rem; white-space: nowrap; borde
 .attempt { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
 .attempt:first-child { border-top: 0; }
 .attempt-number { width: 1.25rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.attempt-code { display: flex; flex: 1; gap: 3px; }
-.attempt-code .symbol { width: 25px; height: 25px; }
+.attempt-code { display: flex; flex: 1; gap: 6px; }
+.attempt-code .peg { width: 28px; height: 28px; }
 .clue { display: grid; justify-items: center; font-size: 0.75rem; line-height: 1.2; }
 .clue-exact { width: 34px; }
 .clue-elsewhere { width: 56px; }
@@ -104,13 +99,16 @@ header button { padding: 0 6px; font-size: 0.9375rem; white-space: nowrap; borde
 .clue svg { width: 13px; height: 13px; }
 
 /* Guess */
-.composer, .result { display: grid; gap: 8px; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); }
-.slots .cell[aria-current] { box-shadow: inset 0 -6px var(--ink); }
-.slots .cell:focus-visible { outline-offset: -5px; }
+.composer, .result { display: grid; gap: 12px; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); }
+.slot { min-height: 0; padding: 0; border: 2px dashed var(--line); background: var(--surface); }
+.slot .peg { width: 100%; height: 100%; }
+.slot:not([data-color='']) { border: 0; }
+.slot[aria-current] { outline: 3px solid var(--ink); outline-offset: 3px; }
 .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.palette button { display: grid; place-items: center; min-height: 46px; padding: 0; border-color: transparent; background: none; }
-.palette button:active .symbol { transform: scale(0.9); }
-.palette button[aria-disabled='true'] .symbol { opacity: 0.3; }
+.palette button { display: grid; place-items: center; min-height: 48px; padding: 0; border-color: transparent; background: none; }
+.palette .peg { width: 42px; height: 42px; }
+.palette button:active .peg { transform: scale(0.9); }
+.palette button[aria-disabled='true'] .peg { opacity: 0.3; }
 .notice { font-size: 0.9375rem; }
 .notice:empty { display: none; }
 .result h2 { font-size: 1.5rem; line-height: 1.2; }
@@ -122,7 +120,7 @@ dialog {
   max-height: calc(100dvh - 24px);
   padding: 20px;
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 24px;
   background: var(--ground);
   color: var(--ink);
 }
@@ -130,23 +128,20 @@ dialog::backdrop { background: rgb(10 26 33 / 0.6); }
 dialog form { display: grid; gap: 12px; }
 dialog h2 { font-size: 1.375rem; line-height: 1.2; }
 dialog ul { display: grid; gap: 6px; padding-left: 1.25rem; }
-fieldset { border: 0; }
-legend { padding: 0 0 4px; font-weight: 600; }
-.level { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; }
-.level input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
-.level b { display: block; }
+.option { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; }
+.option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.option b { display: block; }
 
 @media (min-width: 480px) {
   :root { --gutter: 20px; }
   header h1 { font-size: 1.375rem; }
-  .strip .cell { height: 64px; }
-  .strip .symbol { width: 48px; height: 48px; }
+  .row > * { width: 64px; height: 64px; }
   .palette { display: flex; justify-content: space-between; }
   .palette button { flex: 1; min-height: 56px; }
-  .palette .symbol { width: 44px; height: 44px; }
+  .palette .peg { width: 46px; height: 46px; }
   .attempt { gap: 12px; }
   .attempt-code { gap: 8px; }
-  .attempt-code .symbol { width: 34px; height: 34px; }
+  .attempt-code .peg { width: 34px; height: 34px; }
   .clue { font-size: 0.875rem; }
   .clue-exact { width: 48px; }
   .clue-elsewhere { width: 68px; }
@@ -160,9 +155,8 @@ legend { padding: 0 0 4px; font-weight: 600; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .secret.is-open .cell { animation: open 0.4s calc(var(--i) * 0.12s) backwards ease-out; }
+  .secret.is-open .peg { animation: open 0.4s calc(var(--i) * 0.12s) backwards ease-out; }
   @keyframes open {
-    from { clip-path: inset(0 0 100% 0); }
-    to { clip-path: inset(0); }
+    from { transform: scale(0); }
   }
 }

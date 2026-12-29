@@ -9,8 +9,8 @@ function game(secret = 'AABC', overrides: Partial<PuzzleConfig> = {}): GameState
 }
 
 function fill(state: GameState, guess: string): GameState {
-  return [...guess].reduce((s, symbol, slot) => {
-    const result = reduce(s, { type: 'setSlot', slot, symbol });
+  return [...guess].reduce((s, color, slot) => {
+    const result = reduce(s, { type: 'setSlot', slot, color });
     expect(result.error).toBeNull();
     return result.state;
   }, state);
@@ -34,8 +34,8 @@ describe('newGame', () => {
 describe('editing the draft', () => {
   it('sets, replaces and clears slots without using an attempt', () => {
     let state = fill(game(), 'AB');
-    state = reduce(state, { type: 'setSlot', slot: 0, symbol: 'C' }).state;
-    state = reduce(state, { type: 'setSlot', slot: 1, symbol: null }).state;
+    state = reduce(state, { type: 'setSlot', slot: 0, color: 'C' }).state;
+    state = reduce(state, { type: 'setSlot', slot: 1, color: null }).state;
     expect(state.draft).toEqual(['C', null, null, null]);
     expect(reduce(state, { type: 'clearDraft' }).state.draft).toEqual([null, null, null, null]);
     expect(remainingAttempts(state)).toBe(3);
@@ -43,13 +43,13 @@ describe('editing the draft', () => {
 
   it.each([-1, 4, 0.5])('rejects slot %s', (slot) => {
     const state = game();
-    const result = reduce(state, { type: 'setSlot', slot, symbol: 'A' });
+    const result = reduce(state, { type: 'setSlot', slot, color: 'A' });
     expect(result.error).toBe('invalid-slot');
     expect(result.state).toBe(state);
   });
 
-  it('rejects symbols outside the alphabet', () => {
-    expect(reduce(game(), { type: 'setSlot', slot: 0, symbol: 'Z' }).error).toBe('unknown-symbol');
+  it('rejects colors outside the colors', () => {
+    expect(reduce(game(), { type: 'setSlot', slot: 0, color: 'Z' }).error).toBe('unknown-color');
   });
 });
 
@@ -73,15 +73,15 @@ describe('submitting', () => {
     expect(result.state).toBe(state);
   });
 
-  it('rejects an out-of-alphabet draft, such as one from bad saved data', () => {
+  it('rejects an out-of-colors draft, such as one from bad saved data', () => {
     const state = { ...game(), draft: ['A', 'B', 'C', 'Z'] };
-    expect(reduce(state, { type: 'submit', at: 200 }).error).toBe('unknown-symbol');
+    expect(reduce(state, { type: 'submit', at: 200 }).error).toBe('unknown-color');
   });
 
-  it('rejects repeated symbols in a no-repeat game', () => {
+  it('rejects repeated colors in a no-repeat game', () => {
     const state = fill(game('ABCD', { allowRepeats: false }), 'AABC');
     const result = reduce(state, { type: 'submit', at: 200 });
-    expect(result.error).toBe('repeated-symbol');
+    expect(result.error).toBe('repeated-color');
     expect(result.state).toBe(state);
   });
 
@@ -119,7 +119,7 @@ describe('ending the game', () => {
   it.each(['won', 'lost', 'abandoned'] as const)('rejects every action once %s', (status) => {
     const state: GameState = { ...game(), status };
     for (const action of [
-      { type: 'setSlot', slot: 0, symbol: 'A' },
+      { type: 'setSlot', slot: 0, color: 'A' },
       { type: 'clearDraft' },
       { type: 'submit', at: 1 },
       { type: 'abandon', at: 1 },

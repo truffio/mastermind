@@ -1,22 +1,22 @@
-import type { SymbolId } from '../engine/types';
+import type { ColorId } from '../engine/types';
 import { find } from './dom';
 import { canSubmit, type Store, type View } from './store';
-import { symbolName, symbolSvg } from './symbols';
+import { capitalize, pegHtml } from './pegs';
 
 function setDisabled(button: HTMLButtonElement, disabled: boolean): void {
   // aria-disabled rather than disabled, so a focused button does not lose focus.
   button.setAttribute('aria-disabled', String(disabled));
 }
 
-/** Slots, symbol palette and guess actions. */
+/** Slots, color palette and guess actions. */
 export function createComposer(
   root: HTMLElement,
   store: Store,
-  actions: { insert: (symbol: SymbolId) => void; submit: () => void },
+  actions: { insert: (color: ColorId) => void; submit: () => void },
 ) {
   root.innerHTML = `
-    <div class="strip slots" role="group" aria-label="Your guess"></div>
-    <div class="palette" role="group" aria-label="Symbols"></div>
+    <div class="row slots" role="group" aria-label="Your guess"></div>
+    <div class="palette" role="group" aria-label="Colors"></div>
     <p class="notice" role="status"></p>
     <div class="actions">
       <button type="button" data-undo>Undo</button>
@@ -40,18 +40,18 @@ export function createComposer(
       ...game.draft.map((_, i) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'cell';
+        button.className = 'slot';
         button.addEventListener('click', () => store.selectSlot(i));
         return button;
       }),
     );
     palette.replaceChildren(
-      ...game.config.alphabet.map((symbol) => {
+      ...game.config.colors.map((color) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.setAttribute('aria-label', symbolName(symbol));
-        button.innerHTML = symbolSvg(symbol);
-        button.addEventListener('click', () => actions.insert(symbol));
+        button.setAttribute('aria-label', capitalize(color));
+        button.innerHTML = pegHtml(color);
+        button.addEventListener('click', () => actions.insert(color));
         return button;
       }),
     );
@@ -65,18 +65,18 @@ export function createComposer(
         build(view);
       }
       notice.textContent = '';
-      game.draft.forEach((symbol, i) => {
+      game.draft.forEach((color, i) => {
         const button = slots.children[i] as HTMLButtonElement;
-        button.setAttribute('aria-label', `Slot ${i + 1}, ${symbol ? symbolName(symbol) : 'empty'}`);
+        button.setAttribute('aria-label', `Slot ${i + 1}, ${color ?? 'empty'}`);
         if (i === activeSlot) button.setAttribute('aria-current', 'true');
         else button.removeAttribute('aria-current');
-        if (button.dataset.symbol !== (symbol ?? '')) {
-          button.dataset.symbol = symbol ?? '';
-          button.innerHTML = symbol ? symbolSvg(symbol) : '';
+        if (button.dataset.color !== (color ?? '')) {
+          button.dataset.color = color ?? '';
+          button.innerHTML = color ? pegHtml(color) : '';
         }
       });
-      game.config.alphabet.forEach((symbol, i) => {
-        const usedAt = game.draft.indexOf(symbol);
+      game.config.colors.forEach((color, i) => {
+        const usedAt = game.draft.indexOf(color);
         const used = !game.config.allowRepeats && usedAt !== -1 && usedAt !== activeSlot;
         setDisabled(palette.children[i] as HTMLButtonElement, used);
       });

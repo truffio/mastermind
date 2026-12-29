@@ -1,9 +1,8 @@
-export type SymbolId = string;
+export type ColorId = string;
 export type Status = 'playing' | 'won' | 'lost' | 'abandoned';
 
 export interface PuzzleConfig {
-  readonly presetId: string;
-  readonly alphabet: readonly SymbolId[];
+  readonly colors: readonly ColorId[];
   readonly length: number;
   readonly allowRepeats: boolean;
   readonly maxAttempts: number;
@@ -15,16 +14,16 @@ export interface Feedback {
 }
 
 export interface Attempt {
-  readonly guess: readonly SymbolId[];
+  readonly guess: readonly ColorId[];
   readonly feedback: Feedback;
 }
 
 export interface GameState {
   readonly gameId: string;
   readonly config: PuzzleConfig;
-  readonly secret: readonly SymbolId[];
+  readonly secret: readonly ColorId[];
   readonly attempts: readonly Attempt[];
-  readonly draft: readonly (SymbolId | null)[];
+  readonly draft: readonly (ColorId | null)[];
   readonly status: Status;
   readonly startedAt: number;
   readonly finishedAt?: number;

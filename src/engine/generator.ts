@@ -1,4 +1,4 @@
-import type { PuzzleConfig, SymbolId } from './types';
+import type { PuzzleConfig, ColorId } from './types';
 import { assertValidConfig } from './validate';
 
 /** Returns a uniformly distributed unsigned 32-bit integer. */
@@ -19,14 +19,14 @@ export function randomInt(rng: Rng, max: number): number {
   return value % max;
 }
 
-export function generateSecret(config: PuzzleConfig, rng: Rng = cryptoRng): SymbolId[] {
+export function generateSecret(config: PuzzleConfig, rng: Rng = cryptoRng): ColorId[] {
   assertValidConfig(config);
-  const { alphabet, length, allowRepeats } = config;
+  const { colors, length, allowRepeats } = config;
   if (allowRepeats) {
-    return Array.from({ length }, () => alphabet[randomInt(rng, alphabet.length)]!);
+    return Array.from({ length }, () => colors[randomInt(rng, colors.length)]!);
   }
   // Fisher-Yates, stopping once the first `length` positions are settled.
-  const pool = [...alphabet];
+  const pool = [...colors];
   for (let i = 0; i < length; i++) {
     const j = i + randomInt(rng, pool.length - i);
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];
