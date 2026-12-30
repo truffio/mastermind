@@ -15,7 +15,7 @@ export function createComposer(
   actions: { insert: (color: ColorId) => void; submit: () => void },
 ) {
   root.innerHTML = `
-    <div class="row slots" role="group" aria-label="Your guess"></div>
+    <div class="slots" role="group" aria-label="Your guess"></div>
     <div class="palette" role="group" aria-label="Colors"></div>
     <p class="notice" role="status"></p>
     <div class="actions">
@@ -72,7 +72,7 @@ export function createComposer(
         else button.removeAttribute('aria-current');
         if (button.dataset.color !== (color ?? '')) {
           button.dataset.color = color ?? '';
-          button.innerHTML = color ? pegHtml(color) : '';
+          button.innerHTML = color ? pegHtml(color) : '<span class="hole"></span>';
         }
       });
       game.config.colors.forEach((color, i) => {

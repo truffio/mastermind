@@ -7,6 +7,8 @@
 - The only new-game option is whether repeats are allowed.
 - Pieces are plain round colors: no letters, symbols or other shapes. Color names are still given to screen readers.
 - Feedback is dots only, with no numbers or words: one black dot per right color in the right place, one white dot per right color in the wrong place. Black dots come first, so order never hints at position.
+- The hidden code is not drawn during play. If the player loses, it appears in the end-of-game panel.
+- Pegs are the same small size in the history, the current guess and the palette, leaving the most room for the history.
 - 10 attempts per game (proposed, not yet confirmed).
 - The current game is saved in the browser and survives a refresh. Damaged saved data starts a new game.
 - This replaces the presets, symbol shapes, A-H keys and monochrome requirement (UI-02) described below.

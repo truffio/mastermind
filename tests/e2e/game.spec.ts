@@ -30,9 +30,7 @@ test('solves a puzzle and plays again', async ({ page }) => {
 
   await guess(page, SECRET);
   await expect(page.getByRole('heading', { name: 'You cracked it in 2 attempts' })).toBeFocused();
-  await expect(
-    page.getByRole('img', { name: 'The code was red, red, orange, yellow' }),
-  ).toBeVisible();
+  await expect(page.locator('.answer')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Check guess' })).toBeHidden();
 
   await page.getByRole('button', { name: 'Play again' }).click();
@@ -42,12 +40,14 @@ test('solves a puzzle and plays again', async ({ page }) => {
 
 test('loses after the last attempt and only then reveals the code', async ({ page }) => {
   for (let i = 0; i < 10; i++) {
-    await expect(page.getByRole('img', { name: 'Hidden code, 4 colors' })).toBeVisible();
     await expect(page.locator('.secret .peg')).toHaveCount(0);
     await guess(page, '8888');
   }
   await expect(page.getByRole('heading', { name: 'Out of attempts' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'red, red, orange, yellow' })).toBeVisible();
   await expect(page.locator('.secret .peg')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(page.locator('.secret .peg')).toHaveCount(0);
 });
 
 test('plays by keyboard alone', async ({ page }) => {
@@ -146,9 +146,10 @@ test('damaged or blocked storage still gives a playable game', async ({ page }) 
 
 test('fits the screen with round pegs and no letters', async ({ page }) => {
   await guess(page, '5678');
+  await page.keyboard.type('12');
   const layout = await page.evaluate(() => {
     const row = document.querySelector('.attempt')!;
-    const pegs = [...document.querySelectorAll<HTMLElement>('.peg, .cover, .slot, .clue .dot')];
+    const pegs = [...document.querySelectorAll<HTMLElement>('.peg, .hole, .clue .dot')];
     return {
       fits:
         document.documentElement.scrollWidth <= innerWidth &&
@@ -157,13 +158,17 @@ test('fits the screen with round pegs and no letters', async ({ page }) => {
       round: pegs.every(
         (p) => p.offsetWidth === p.offsetHeight && getComputedStyle(p).borderRadius === '50%',
       ),
+      sizes: new Set(
+        [...document.querySelectorAll<HTMLElement>('.peg, .hole')].map((p) => p.offsetWidth),
+      ).size,
       text: pegs.map((p) => p.textContent).join(''),
     };
   });
-  expect(layout).toEqual({ fits: true, round: true, text: '' });
+  expect(layout).toEqual({ fits: true, round: true, sizes: 1, text: '' });
   for (const button of await page.locator('.composer button:visible').all()) {
     const size = await button.boundingBox();
     expect(size!.height).toBeGreaterThanOrEqual(44);
-    expect(size!.width).toBeGreaterThanOrEqual(44);
+    // Eight colors share one row, so they are narrower on the smallest phones.
+    expect(size!.width).toBeGreaterThanOrEqual(36);
   }
 });

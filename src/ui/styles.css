@@ -5,9 +5,9 @@
   --ground: light-dark(#d9e5e7, #12262e);
   --surface: light-dark(#f2f7f7, #1d3843);
   --line: light-dark(#6f8a93, #6f8f99);
-  --cover: light-dark(#a9c0c6, #35555f);
   --glyph-ink: #17303b;
   --gutter: 12px;
+  --peg: 28px;
   font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.4;
@@ -64,23 +64,13 @@ header { display: flex; align-items: center; gap: 4px; padding: 8px var(--gutter
 header h1 { flex: 1; font-size: 1.125rem; font-weight: 750; letter-spacing: -0.01em; }
 header button { padding: 0 6px; font-size: 0.9375rem; white-space: nowrap; border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 4px; }
 
-/* The hidden code and the guess share one row geometry, so they line up. */
-.row { display: flex; justify-content: center; gap: 16px; }
-.row > * { flex: none; width: 56px; height: 56px; border-radius: 50%; }
-.peg {
-  display: block;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--fill);
-  forced-color-adjust: none;
-}
+/* Pegs are one size everywhere: past guesses, current guess and palette. */
+.peg, .hole { display: block; width: var(--peg); height: var(--peg); border: 2px solid var(--ink); border-radius: 50%; }
+.peg { background: var(--fill); forced-color-adjust: none; }
+.hole { border: 2px dashed var(--line); background: var(--surface); }
 
 .puzzle { padding: 0 var(--gutter); }
-.cover {
-  border: 2px solid var(--ink);
-  background: repeating-linear-gradient(135deg, var(--cover) 0 6px, var(--surface) 6px 9px);
-}
-.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 10px 0 6px; font-size: 0.9375rem; }
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 0 0 4px; font-size: 0.9375rem; }
 
 /* Past guesses */
 .history { flex: 1; min-height: 0; padding: 0 var(--gutter); overflow-y: auto; }
@@ -91,7 +81,6 @@ header button { padding: 0 6px; font-size: 0.9375rem; white-space: nowrap; borde
 .attempt:first-child { border-top: 0; }
 .attempt-number { width: 1.25rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .attempt-code { display: flex; flex: 1; gap: 6px; }
-.attempt-code .peg { width: 28px; height: 28px; }
 /* A mid-tone tray, so solid black and solid white both stand out in either theme. */
 .clue { display: grid; flex: none; grid-template-columns: repeat(2, 14px); gap: 4px; padding: 5px; border-radius: 12px; background: #6f8a93; forced-color-adjust: none; }
 .clue.single { grid-template-columns: 14px; }
@@ -101,18 +90,21 @@ header button { padding: 0 6px; font-size: 0.9375rem; white-space: nowrap; borde
 .dot.none { background: radial-gradient(circle, #4b646d 2px, transparent 2.5px); }
 
 /* Guess */
-.composer, .result { display: grid; gap: 12px; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); }
-.slot { min-height: 0; padding: 0; border: 2px dashed var(--line); background: var(--surface); }
-.slot .peg { width: 100%; height: 100%; }
-.slot:not([data-color='']) { border: 0; }
-.slot[aria-current] { outline: 3px solid var(--ink); outline-offset: 3px; }
-.palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.palette button { display: grid; place-items: center; min-height: 48px; padding: 0; border-color: transparent; background: none; }
-.palette .peg { width: 42px; height: 42px; }
+.composer, .result { display: grid; gap: 4px; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); }
+.slots { display: flex; justify-content: center; }
+.slot { display: grid; place-items: center; width: 48px; padding: 0; border: 0; background: none; }
+.slot[aria-current] > * { outline: 3px solid var(--ink); outline-offset: 3px; }
+.slot:focus-visible { outline: none; }
+.slot:focus-visible > * { outline: 3px solid var(--ink); outline-offset: 3px; }
+.palette { display: grid; grid-template-columns: repeat(8, 1fr); }
+.palette button { display: grid; place-items: center; min-height: 44px; padding: 0; border-color: transparent; background: none; }
 .palette button:active .peg { transform: scale(0.9); }
 .palette button[aria-disabled='true'] .peg { opacity: 0.3; }
 .notice { font-size: 0.9375rem; }
 .notice:empty { display: none; }
+.answer, .secret { display: flex; align-items: center; gap: 6px; }
+.answer { padding: 4px 0; }
+.result .actions { padding-top: 6px; }
 .result h2 { font-size: 1.5rem; line-height: 1.2; }
 .result h2:focus { outline: none; }
 
@@ -136,26 +128,14 @@ dialog li { display: flex; align-items: center; gap: 10px; }
 .option b { display: block; }
 
 @media (min-width: 480px) {
-  :root { --gutter: 20px; }
+  :root { --gutter: 20px; --peg: 34px; }
   header h1 { font-size: 1.375rem; }
-  .row > * { width: 64px; height: 64px; }
-  .palette { display: flex; justify-content: space-between; }
-  .palette button { flex: 1; min-height: 56px; }
-  .palette .peg { width: 46px; height: 46px; }
   .attempt { gap: 12px; }
   .attempt-code { gap: 8px; }
-  .attempt-code .peg { width: 34px; height: 34px; }
 }
 
 /* Too short for a fixed composer: let the page scroll instead. */
 @media (max-height: 500px) {
   #app { height: auto; min-height: 100dvh; }
   .history { flex: none; overflow: visible; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .secret.is-open .peg { animation: open 0.4s calc(var(--i) * 0.12s) backwards ease-out; }
-  @keyframes open {
-    from { transform: scale(0); }
-  }
 }

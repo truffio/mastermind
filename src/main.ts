@@ -10,7 +10,7 @@ import { createComposer } from './ui/composer';
 import { createHelpDialog, createNewGameDialog } from './ui/dialogs';
 import { find, formatDuration, plural } from './ui/dom';
 import { canSubmit, createStore } from './ui/store';
-import { capitalize } from './ui/pegs';
+import { capitalize, pegHtml } from './ui/pegs';
 
 /** Lets browser tests fix the secret of a repeat-enabled game. Removed from normal builds. */
 function testRng(): Rng | undefined {
@@ -33,7 +33,8 @@ app.innerHTML = `
     <section class="composer" aria-label="Guess"></section>
     <section class="result" aria-labelledby="result-title" hidden>
       <h2 id="result-title" tabindex="-1"></h2>
-      <p></p>
+      <p class="answer">The code was <span class="secret" role="img"></span></p>
+      <p data-time></p>
       <div class="actions">
         <button type="button" class="primary" data-replay>Play again</button>
       </div>
@@ -105,10 +106,16 @@ function render(): void {
   composer.render(view);
   composerRoot.hidden = over;
   resultRoot.hidden = !over;
+  if (!over) find(resultRoot, '.secret').replaceChildren();
   if (over) {
     resultTitle.textContent = describeResult(game);
-    find(resultRoot, 'p').textContent =
-      `${game.status === 'lost' ? 'The code is shown at the top. ' : ''}Time: ${formatDuration((game.finishedAt ?? game.startedAt) - game.startedAt)}.`;
+    // The code only enters the page once the game is lost; a win already shows it.
+    find<HTMLElement>(resultRoot, '.answer').hidden = game.status !== 'lost';
+    const secret = find<HTMLElement>(resultRoot, '.secret');
+    secret.innerHTML = game.secret.map(pegHtml).join('');
+    secret.setAttribute('aria-label', game.secret.join(', '));
+    find(resultRoot, '[data-time]').textContent =
+      `Time: ${formatDuration((game.finishedAt ?? game.startedAt) - game.startedAt)}.`;
   }
 }
 

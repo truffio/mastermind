@@ -16,6 +16,6 @@ export function capitalize(text: string): string {
 }
 
 /** Decorative markup: the surrounding element must carry the color's name. */
-export function pegHtml(id: ColorId, order = 0): string {
-  return `<span class="peg" style="--fill:${FILLS[id] ?? 'transparent'};--i:${order}"></span>`;
+export function pegHtml(id: ColorId): string {
+  return `<span class="peg" style="--fill:${FILLS[id] ?? 'transparent'}"></span>`;
 }
